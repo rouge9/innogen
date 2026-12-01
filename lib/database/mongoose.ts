@@ -1,31 +1,25 @@
-import mongoose, { Mongoose } from "mongoose";
+import mongoose from "mongoose";
 
 const MONGODB_URL = process.env.MONGODB_URL;
 
-interface MongooseConnection {
-  conn: Mongoose | null;
-  promise: Promise<Mongoose> | null;
-}
-
-let cached: MongooseConnection = (global as any).mongoose || {};
-
-if (!cached) {
-  cached = (global as any).mongoose = { conn: null, promise: null };
-}
-
 export const connectToDatabase = async () => {
-  if (cached.conn) {
-    return cached.conn;
-  }
-
   if (!MONGODB_URL) throw new Error("MONGODB_URL is not defined");
 
-  cached.promise = mongoose.connect(MONGODB_URL, {
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+
+  await mongoose.connect(MONGODB_URL, {
     dbName: "innogen",
     bufferCommands: false,
+    serverSelectionTimeoutMS: 10000,
+    socketTimeoutMS: 10000,
+    maxPoolSize: 1,
   });
 
-  cached.conn = await cached.promise;
+  return mongoose.connection;
+};
 
-  return cached.conn;
+export const disconnectFromDatabase = async () => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
 };

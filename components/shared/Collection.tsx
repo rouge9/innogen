@@ -56,7 +56,7 @@ export default function Collection({
       {images.length > 0 ? (
         <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {images.map((image) => (
-            <Card image={image} key={image._id} />
+            <Card image={image} key={image._id.toString()} />
           ))}
         </ul>
       ) : (

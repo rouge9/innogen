@@ -15,6 +15,7 @@ const AddTransformationType = async ({
   if (!userId) redirect("/sign-in");
 
   const user = await getUserById(userId);
+  if (!user) redirect("/sign-in");
   return (
     <div className="flex flex-col gap-4 p-4 md:p-8">
       <h1 className="text-2xl text-primary font-semibold">
